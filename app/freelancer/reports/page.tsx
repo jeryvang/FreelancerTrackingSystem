@@ -28,9 +28,12 @@ export default async function FreelancerReportsPage({
   const page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
   const limit = parseLimit(params.limit);
 
-  const where = { userId } as { userId: string; notes?: { contains: string } };
+  const where: { userId: string; OR?: Array<{ notes?: { contains: string }; jobDescription?: { contains: string } }> } = { userId };
   if (search) {
-    where.notes = { contains: search };
+    where.OR = [
+      { notes: { contains: search } },
+      { jobDescription: { contains: search } },
+    ];
   }
 
   const [total, reports] = await Promise.all([
@@ -72,6 +75,8 @@ export default async function FreelancerReportsPage({
               <tr className="border-b border-slate-200 bg-slate-50 text-left dark:border-slate-700 dark:bg-slate-800/50">
                 <th className="px-3 py-2.5 sm:px-4 sm:py-3 font-medium text-slate-600 dark:text-slate-300">Date & time</th>
                 <th className="px-3 py-2.5 sm:px-4 sm:py-3 font-medium text-slate-600 dark:text-slate-300">Image</th>
+                <th className="px-3 py-2.5 sm:px-4 sm:py-3 font-medium text-slate-600 dark:text-slate-300">Job URL</th>
+                <th className="px-3 py-2.5 sm:px-4 sm:py-3 font-medium text-slate-600 dark:text-slate-300">Job budget</th>
                 <th className="px-3 py-2.5 sm:px-4 sm:py-3 font-medium text-slate-600 dark:text-slate-300">Notes</th>
               </tr>
             </thead>
@@ -95,12 +100,27 @@ export default async function FreelancerReportsPage({
                       "—"
                     )}
                   </td>
+                  <td className="max-w-[140px] sm:max-w-[200px] truncate px-3 py-2.5 sm:px-4 sm:py-3">
+                    {r.jobUrl ? (
+                      <a
+                        href={r.jobUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-violet-500 hover:text-violet-400 dark:text-violet-400 dark:hover:text-violet-300"
+                      >
+                        Link
+                      </a>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td className="px-3 py-2.5 sm:px-4 sm:py-3 text-slate-600 dark:text-slate-400">{r.jobBudget ?? "—"}</td>
                   <td className="max-w-[180px] sm:max-w-xs truncate px-3 py-2.5 sm:px-4 sm:py-3 text-slate-600 dark:text-slate-400">{r.notes ?? "—"}</td>
                 </tr>
               ))}
               {reports.length === 0 && (
                 <tr>
-                  <td colSpan={3} className="px-3 py-8 sm:px-4 text-center text-slate-500 dark:text-slate-400">
+                  <td colSpan={5} className="px-3 py-8 sm:px-4 text-center text-slate-500 dark:text-slate-400">
                     {search ? "No reports match your search." : "No reports yet. Click Add to create one."}
                   </td>
                 </tr>

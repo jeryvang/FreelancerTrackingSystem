@@ -18,12 +18,15 @@ model User {
 }
 
 model Report {
-  id           String   @id @default(cuid())
-  userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  date         DateTime
-  messageCount Int
-  imagePath    String?
-  notes        String?
-  createdAt    DateTime @default(now())
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date           DateTime
+  messageCount   Int
+  imagePath      String?
+  notes          String?
+  jobUrl         String?
+  jobBudget      String?
+  jobDescription String?
+  createdAt      DateTime @default(now())
 }

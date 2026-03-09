@@ -20,6 +20,9 @@ CREATE TABLE IF NOT EXISTS "Report" (
   "messageCount" INTEGER NOT NULL,
   "imagePath" TEXT,
   "notes" TEXT,
+  "jobUrl" TEXT,
+  "jobBudget" TEXT,
+  "jobDescription" TEXT,
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "Report_pkey" PRIMARY KEY ("id")
 );
@@ -27,3 +30,9 @@ CREATE TABLE IF NOT EXISTS "Report" (
 ALTER TABLE "Report" DROP CONSTRAINT IF EXISTS "Report_userId_fkey";
 ALTER TABLE "Report" ADD CONSTRAINT "Report_userId_fkey"
   FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- If Report table already existed without job columns, run this once in SQL Editor:
+-- ALTER TABLE "Report" ADD COLUMN IF NOT EXISTS "jobUrl" TEXT;
+-- ALTER TABLE "Report" ADD COLUMN IF NOT EXISTS "jobBudget" TEXT;
+-- ALTER TABLE "Report" ADD COLUMN IF NOT EXISTS "jobDescription" TEXT;
+-- (PostgreSQL 9.5+ supports ADD COLUMN IF NOT EXISTS.)

@@ -23,6 +23,9 @@ export const registerSchema = z.object({
 export const reportSchema = z.object({
   date: z.string().refine((s) => !Number.isNaN(Date.parse(s)), "Invalid date and time"),
   notes: z.string().max(2000).optional(),
+  jobUrl: z.string().min(1, "Job URL is required").url("Enter a valid job URL"),
+  jobBudget: z.string().min(1, "Job budget is required").max(200),
+  jobDescription: z.string().max(5000).optional(),
 });
 
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png"] as const;

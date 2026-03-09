@@ -43,15 +43,23 @@ export async function POST(req: Request) {
   const formData = await req.formData();
   const date = formData.get("date") as string | null;
   const notes = formData.get("notes") as string | null;
+  const jobUrl = formData.get("jobUrl") as string | null;
+  const jobBudget = formData.get("jobBudget") as string | null;
+  const jobDescription = formData.get("jobDescription") as string | null;
   const image = formData.get("image") as File | null;
 
   const parsed = reportSchema.safeParse({
     date: date ?? undefined,
     notes: notes ?? undefined,
+    jobUrl: jobUrl ?? undefined,
+    jobBudget: jobBudget ?? undefined,
+    jobDescription: jobDescription ?? undefined,
   });
   if (!parsed.success) {
+    const fieldErrors = parsed.error.flatten().fieldErrors;
+    const firstError = Object.values(fieldErrors).flat()[0] ?? "Invalid input.";
     return NextResponse.json(
-      { error: parsed.error.flatten().fieldErrors },
+      { error: typeof firstError === "string" ? firstError : firstError[0] },
       { status: 400 }
     );
   }
@@ -74,6 +82,9 @@ export async function POST(req: Request) {
       date: new Date(parsed.data.date),
       messageCount: 0,
       notes: parsed.data.notes ?? null,
+      jobUrl: parsed.data.jobUrl ?? null,
+      jobBudget: parsed.data.jobBudget ?? null,
+      jobDescription: parsed.data.jobDescription ?? null,
       imagePath,
     },
   });
