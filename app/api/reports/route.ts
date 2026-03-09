@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -90,6 +91,10 @@ export async function POST(req: Request) {
         imagePath,
       },
     });
+    revalidatePath("/freelancer/reports");
+    revalidatePath("/freelancer/dashboard");
+    revalidatePath("/admin/reports");
+    revalidatePath("/admin/dashboard");
     return NextResponse.json(report);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to save report.";

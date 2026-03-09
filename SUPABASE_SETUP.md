@@ -66,14 +66,43 @@ Do these steps **in order**. Do not run the seed until the tables exist.
 
 ## Storage bucket for report screenshots (Vercel)
 
-On Vercel, report screenshots are uploaded to **Supabase Storage** (the filesystem is read-only). You must create a bucket once:
+On Vercel, report screenshots are uploaded to **Supabase Storage**. You need a bucket and **RLS policies** so uploads are allowed.
+
+### 1. Create the bucket (if you haven’t)
 
 1. Supabase Dashboard → **Storage** → **New bucket**.
-2. Name: **`report-screenshots`** (must match exactly).
-3. Set the bucket to **Public** (so the app can show image links), or add a policy that allows public read and authenticated insert.
-4. Save. No extra env vars needed if you already have `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+2. Name: **`report-screenshots`** (exactly).
+3. Turn **Public bucket** on (so image links work).
+4. Save.
 
-If you get "Storage upload failed" when saving a report, the bucket is missing or not public/configured.
+### 2. Add policies (fixes “new row violates row-level security policy”)
+
+The bucket uses Row Level Security. Add two policies so the app can upload and users can view images.
+
+**Option A – SQL Editor (recommended)**  
+Supabase → **SQL Editor** → New query → paste and run:
+
+```sql
+-- Allow anyone to upload into report-screenshots (anon key used by the app)
+CREATE POLICY "Allow uploads to report-screenshots"
+ON storage.objects FOR INSERT
+TO public
+WITH CHECK (bucket_id = 'report-screenshots');
+
+-- Allow public read so image links work
+CREATE POLICY "Allow public read report-screenshots"
+ON storage.objects FOR SELECT
+TO public
+USING (bucket_id = 'report-screenshots');
+```
+
+**Option B – Dashboard**  
+1. Storage → open bucket **report-screenshots** → **Policies** tab.  
+2. **New policy** → “For full customization”.  
+3. **Policy name:** e.g. `Allow uploads`. **Allowed operation:** INSERT. **Target roles:** public. **WITH CHECK expression:** `bucket_id = 'report-screenshots'` → Save.  
+4. Add a second policy: **Policy name:** e.g. `Allow public read`. **Allowed operation:** SELECT. **Target roles:** public. **USING expression:** `bucket_id = 'report-screenshots'` → Save.
+
+After this, “Save report” with a screenshot should work.
 
 ---
 

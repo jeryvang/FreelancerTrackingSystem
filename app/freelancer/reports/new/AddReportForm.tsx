@@ -146,8 +146,8 @@ export function AddReportForm({ onSuccess, onCancel }: AddReportFormProps) {
 
     toast.success("Report saved.");
     if (onSuccess) onSuccess();
-    router.push("/freelancer/reports");
     router.refresh();
+    router.push("/freelancer/reports");
   }
 
   return (
