@@ -9,9 +9,9 @@ Do these steps **in order**. Do not run the seed until the tables exist.
 1. Open the file **`.env`** in your project root.
 2. Confirm you have a line like:
    ```env
-   DATABASE_URL="postgresql://postgres.xxxxx:YOUR_PASSWORD@aws-1-us-east-1.pooler.supabase.com:6543/postgres?sslmode=require"
+   DATABASE_URL="postgresql://postgres.xxxxx:YOUR_PASSWORD@aws-1-us-east-1.pooler.supabase.com:6543/postgres?sslmode=require&pgbouncer=true"
    ```
-3. It must be the **pooler** URL (port **6543**), with your real database password (no `[YOUR-PASSWORD]`).
+3. It must be the **pooler** URL (port **6543**), with your real database password (no `[YOUR-PASSWORD]`), and it **must end with** `?sslmode=require&pgbouncer=true` (required for Prisma with Supabase pooler and for Vercel).
 4. Save the file if you changed anything.
 
 ---
@@ -61,6 +61,16 @@ Do these steps **in order**. Do not run the seed until the tables exist.
    - **Username:** `administrator`
    - **Password:** `12345678`
 4. You should be signed in as admin.
+
+---
+
+## Vercel: "prepared statement already exists" / "prepared statement does not exist"
+
+If you see these errors on Vercel, **DATABASE_URL** in Vercel must use the **pooler** URL and end with **`&pgbouncer=true`**:
+
+1. Vercel → your project → **Settings** → **Environment Variables**.
+2. Edit **DATABASE_URL** (or add it) so the value is exactly like your local one: pooler host, port 6543, your DB password, and **`?sslmode=require&pgbouncer=true`** at the end.
+3. Save, then **Redeploy** (Deployments → … → Redeploy). New env vars apply only on the next build.
 
 ---
 
