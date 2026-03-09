@@ -74,19 +74,28 @@ export async function POST(req: Request) {
   if (!imgValidation.ok) {
     return NextResponse.json({ error: imgValidation.error }, { status: 400 });
   }
-  const { path: imagePath } = await saveUploadedFile(image);
 
-  const report = await prisma.report.create({
-    data: {
-      userId: session.user.id,
-      date: new Date(parsed.data.date),
-      messageCount: 0,
-      notes: parsed.data.notes ?? null,
-      jobUrl: parsed.data.jobUrl ?? null,
-      jobBudget: parsed.data.jobBudget ?? null,
-      jobDescription: parsed.data.jobDescription ?? null,
-      imagePath,
-    },
-  });
-  return NextResponse.json(report);
+  try {
+    const { path: imagePath } = await saveUploadedFile(image);
+
+    const report = await prisma.report.create({
+      data: {
+        userId: session.user.id,
+        date: new Date(parsed.data.date),
+        messageCount: 0,
+        notes: parsed.data.notes ?? null,
+        jobUrl: parsed.data.jobUrl ?? null,
+        jobBudget: parsed.data.jobBudget ?? null,
+        jobDescription: parsed.data.jobDescription ?? null,
+        imagePath,
+      },
+    });
+    return NextResponse.json(report);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to save report.";
+    return NextResponse.json(
+      { error: message },
+      { status: 500 }
+    );
+  }
 }

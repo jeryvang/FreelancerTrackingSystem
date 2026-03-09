@@ -64,6 +64,19 @@ Do these steps **in order**. Do not run the seed until the tables exist.
 
 ---
 
+## Storage bucket for report screenshots (Vercel)
+
+On Vercel, report screenshots are uploaded to **Supabase Storage** (the filesystem is read-only). You must create a bucket once:
+
+1. Supabase Dashboard → **Storage** → **New bucket**.
+2. Name: **`report-screenshots`** (must match exactly).
+3. Set the bucket to **Public** (so the app can show image links), or add a policy that allows public read and authenticated insert.
+4. Save. No extra env vars needed if you already have `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
+If you get "Storage upload failed" when saving a report, the bucket is missing or not public/configured.
+
+---
+
 ## Vercel: "prepared statement already exists" / "prepared statement does not exist"
 
 If you see these errors on Vercel, **DATABASE_URL** in Vercel must use the **pooler** URL and end with **`&pgbouncer=true`**:
